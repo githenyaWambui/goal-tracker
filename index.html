@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My goal tracker</title>
+<meta name="description" content="A personal goal and habit tracker for the phone. You tick off goals day by day, log effort, minutes, workout type and notes, enter numbers like steps, track milestone goals and a daily mood, energy and sleep check-in. A weekly report with coaching, a monthly heatmap calendar, streaks, badges and calendar reminders. Bold black-and-red style with large numerals, like a habit tracker or streak app.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Goals">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e3e3e3,#262626);--soft:light-dark(#f4f4f4,#181818);--red:#e4002b;--on:#fff;--f:Poppins,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{border-top:8px solid var(--ink);padding:calc(14px + env(safe-area-inset-top)) 18px 10px;max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+header h1{font-size:15px;margin:0;font-weight:800}
+#sync{font-size:13px;color:var(--grey)}
+main{max-width:760px;margin:0 auto;padding:0 18px}
+section[hidden]{display:none}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:3px solid var(--ink);padding:6px 0 10px}
+.nav b{font-size:17px;text-align:center}
+.nav button{min-width:44px;height:44px;border:0;background:var(--soft);border-radius:8px;font-size:20px;font-weight:700}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:end;padding:18px 0 14px}
+.big{font:800 clamp(64px,22vw,120px)/.85 var(--f);letter-spacing:-.02em}
+.big small{font-size:.38em;color:var(--grey)}
+.hero p{margin:0;color:var(--grey);font-size:15px}
+.hero p strong{color:var(--ink);display:block;font-size:20px;line-height:1.2}
+.nudge{background:var(--red);color:var(--on);border-radius:10px;padding:12px 14px;margin:6px 0 10px;font-weight:600}
+.list{list-style:none;margin:0;padding:0}
+.goal{border-top:1px solid var(--line);padding:12px 0}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:start;padding:0;min-height:48px}
+.box{width:40px;height:40px;border:3px solid var(--ink);border-radius:8px;display:grid;place-items:center}
+.done .box{background:var(--red);border-color:var(--red)}
+.done .box::after{content:"";width:14px;height:8px;border:solid var(--on);border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-2px)}
+.nm{font-weight:700;font-size:17px;line-height:1.25}
+.meta{font-size:13px;color:var(--grey)}
+.wkc{font:800 18px var(--f);text-align:end}
+.wkc span{display:block;font:400 12px var(--f);color:var(--grey)}
+.sub{margin:10px 0 0 56px;display:grid;gap:8px}
+.sub .small{margin-bottom:-4px}
+.lv{display:flex;gap:6px;flex-wrap:wrap}
+.lv button{flex:1;min-width:64px;height:44px;border:2px solid var(--line);background:none;border-radius:8px;font-size:15px;font-weight:600}
+.lv button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.ty{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ty button{min-height:40px;padding:0 14px;border:2px solid var(--line);background:none;border-radius:999px;font-size:14px;font-weight:500}
+.ty button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--on)}
+.tyedit{padding:8px 6px;color:var(--grey);font-size:13px}
+.inl{display:flex;gap:8px;align-items:center}
+.inl input{flex:1}
+.mbar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;margin-top:6px}
+.mbar i{display:block;height:100%;background:var(--red)}
+.card{border:3px solid var(--ink);border-radius:12px;padding:14px;margin:18px 0}
+.card h4{margin:0 0 8px;font-size:16px}
+.ci{display:grid;grid-template-columns:70px minmax(0,1fr);gap:6px 10px;align-items:center}
+.ci .lv button{min-width:0;height:40px;font-size:14px}
+.empty{padding:28px 0;color:var(--grey)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:2px solid var(--ink);background:none;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600}
+h2{font:800 clamp(28px,8vw,44px)/1.08 var(--f);margin:18px 0 6px}
+h3{font-size:17px;margin:26px 0 8px;border-top:3px solid var(--ink);padding-top:10px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;margin:14px 0}
+@media(min-width:560px){.figs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fig{border-top:1px solid var(--line);padding:8px 0}
+.fig b{display:block;font:800 32px/1.05 var(--f)}
+.fig span{font-size:13px;color:var(--grey)}
+.up{color:#0a8a3a}.down{color:var(--red)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.bar .t{height:12px;background:var(--soft);border-radius:6px;overflow:hidden;grid-column:1/-1}
+.bar .t i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.bar.ok .t i{background:var(--red)}
+.bar .r{font-size:14px;color:var(--grey);text-align:end}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,28px);gap:4px;align-items:center;font-size:13px}
+.grid .h{color:var(--grey);text-align:center}
+.grid .g{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c{width:28px;height:28px;border-radius:6px;background:var(--soft)}
+.c1{background:color-mix(in srgb,var(--red) 30%,var(--bg))}.c2{background:color-mix(in srgb,var(--red) 62%,var(--bg))}.c3{background:var(--red);color:var(--on)}
+.key{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--grey);margin-top:8px;align-items:center}
+.key .c{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:4px;border-radius:3px}
+.notes{margin:0;padding-left:20px}.notes li{margin:4px 0}
+.coach{background:var(--soft);border-radius:12px;padding:14px;margin:14px 0;white-space:pre-wrap}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.cal .h{text-align:center;font-size:12px;color:var(--grey)}
+.cal button{aspect-ratio:1;border:0;border-radius:8px;background:var(--soft);font-size:13px;font-weight:600;padding:0}
+.cal button.today{outline:2px solid var(--ink)}
+.cal button:disabled{opacity:.35}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.badge{border:2px solid var(--line);border-radius:10px;padding:10px;font-size:13px;color:var(--grey)}
+.badge b{display:block;font-size:15px;color:var(--grey)}
+.badge.got{border-color:var(--red)}.badge.got b{color:var(--red)}
+.btn{min-height:48px;padding:0 18px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700}
+.btn.alt{background:var(--soft);color:var(--ink)}
+form{display:grid;gap:10px;padding:14px 0}
+label{font-size:13px;color:var(--grey);display:grid;gap:4px}
+input,select{height:48px;border:2px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);font-size:16px;width:100%}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.gl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.gl .acts button{min-height:44px;padding:0 12px;border:2px solid var(--line);background:none;border-radius:8px;font-size:14px;font-weight:600}
+.gl .acts button.warn{border-color:var(--red);color:var(--red)}
+.arch{opacity:.6}
+.tyl{display:flex;flex-wrap:wrap;gap:8px}
+.tyc{display:inline-flex;align-items:center;gap:2px;border:2px solid var(--line);border-radius:999px;padding-left:14px;font-size:15px;font-weight:500}
+.tyc button{width:40px;height:40px;border:0;background:none;font-size:20px;color:var(--grey);border-radius:999px}
+.tform{grid-template-columns:minmax(0,1fr) auto;padding:12px 0 0}
+.rem{display:grid;grid-template-columns:28px minmax(0,1fr) 120px;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:3px solid var(--ink);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs a{flex:1;text-align:center;padding:14px 0;font-weight:700;color:var(--grey);text-decoration:none;min-height:56px;font-size:15px}
+.tabs a[aria-current=page]{color:var(--ink);box-shadow:inset 0 4px 0 var(--red)}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+.small{font-size:13px;color:var(--grey)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>My goal tracker</h1><span id="sync">Loading…</span></header>
+<main>
+  <section id="v-today">
+    <div class="nav"><button id="dPrev" aria-label="Previous day">‹</button><b id="dLabel">Today</b><button id="dNext" aria-label="Next day">›</button></div>
+    <div id="nudge"></div>
+    <div class="hero"><div class="big" id="tBig">0<small>/0</small></div><p id="tSub"><strong>Let's go</strong>Tap a goal when it's done.</p></div>
+    <ul class="list" id="tList"></ul>
+    <div id="mList"></div>
+    <div class="card" id="ciCard"></div>
+  </section>
+
+  <section id="v-report" hidden>
+    <div class="nav"><button id="wPrev" aria-label="Previous week">‹</button><b id="wLabel">This week</b><button id="wNext" aria-label="Next week">›</button></div>
+    <div id="rBody"></div>
+    <p class="acts" style="margin:22px 0"><button class="btn" id="copyRep">Copy report</button></p>
+  </section>
+
+  <section id="v-month" hidden>
+    <div class="nav"><button id="mPrev" aria-label="Previous month">‹</button><b id="mLabel">Month</b><button id="mNext" aria-label="Next month">›</button></div>
+    <label style="margin-top:12px">Show<select id="mGoal"></select></label>
+    <div id="mBody"></div>
+  </section>
+
+  <section id="v-goals" hidden>
+    <h2 id="fTitle">Add a goal</h2>
+    <form id="gForm">
+      <label>Goal<input id="gName" required maxlength="60" placeholder="e.g. Strength workout" autocomplete="off"></label>
+      <div class="two">
+        <label>Area<select id="gCat"></select></label>
+        <label>Kind<select id="gKind"><option value="check">Done / not done</option><option value="number">Daily number</option><option value="milestone">Milestone</option></select></label>
+      </div>
+      <div class="two">
+        <label id="lTarget">Days per week<select id="gTarget"></select></label>
+        <label id="lAmount" hidden><span id="tAmount">Daily amount</span><input id="gAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="10000"></label>
+      </div>
+      <div class="two" id="rowUnit" hidden>
+        <label>Unit<input id="gUnit" maxlength="16" placeholder="steps" autocomplete="off"></label>
+        <label id="lDeadline" hidden>Deadline<input id="gDeadline" type="date"></label>
+      </div>
+      <div class="acts"><button class="btn" type="submit" id="gSave">Add goal</button><button class="btn alt" type="button" id="gCancel" hidden>Cancel</button></div>
+    </form>
+    <h3>Your goals</h3>
+    <div id="gList"></div>
+
+    <h3>Reminders</h3>
+    <p class="small" style="margin:0 0 6px">These are added to your phone's calendar as repeating events with alerts. Each one links back to this app.</p>
+    <div class="rem"><input type="checkbox" id="rMornOn" checked><label for="rMorn" style="color:inherit;font-size:15px">Morning: plan your day</label><input id="rMorn" type="time" value="08:00"></div>
+    <div class="rem"><input type="checkbox" id="rEveOn" checked><label for="rEve" style="color:inherit;font-size:15px">Evening: log your goals</label><input id="rEve" type="time" value="20:30"></div>
+    <div class="rem"><input type="checkbox" id="rWeekOn" checked><label for="rWeek" style="color:inherit;font-size:15px">Sunday: weekly report</label><input id="rWeek" type="time" value="18:00"></div>
+    <p class="acts" style="margin-top:10px"><button class="btn" id="rAdd" type="button">Save and add to calendar</button></p>
+    <p class="small" id="rNote"></p>
+
+    <h3>Backup</h3>
+    <p class="small" style="margin:0 0 10px">Your data lives only on this phone. Save a backup now and then (to Files or iCloud Drive), and use it to restore or to bring in data from the Claude version.</p>
+    <p class="acts"><button class="btn" id="bExport" type="button">Save backup</button><label class="btn alt" for="bImport" style="display:inline-flex;align-items:center;color:inherit;font-size:16px">Restore from file</label><input id="bImport" type="file" accept=".json,application/json" class="sr"></p>
+    <p class="small" id="bNote"></p>
+
+    <h3>Workout types</h3>
+    <p class="small" style="margin:0 0 10px">These appear when you tick off a Fitness goal.</p>
+    <div id="tyList" class="tyl"></div>
+    <form id="tForm" class="tform"><label class="sr" for="tName">New workout type</label><input id="tName" maxlength="24" placeholder="Add a type, e.g. Boxing" autocomplete="off"><button class="btn" type="submit">Add</button></form>
+    <p class="small" style="margin-top:20px">Archived goals stay in past reports but leave your daily list. Deleting a goal also removes it from reports.</p>
+  </section>
+</main>
+<nav class="tabs" aria-label="Views"><a href="#today">Today</a><a href="#report">Week</a><a href="#month">Month</a><a href="#goals">Goals</a></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const APP_URL=location.href.split('#')[0];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+const monday=d=>addDays(d,-((d.getDay()+6)%7));
+const fmt=(d,o)=>d.toLocaleDateString(undefined,o);
+const num=n=>(+n||0).toLocaleString(undefined,{maximumFractionDigits:1});
+const LV=['','Easy','Steady','Hard'];
+const MINS=[15,30,45,60,90];
+const CATS=['Fitness','Health','Learning','Mindset','Personal','Work'];
+const DEFAULT_TYPES=['Strength','Cardio','Run','Walk','HIIT','Yoga','Pilates','Cycle','Swim','Dance','Sport'];
+const PRESETS=[
+  {name:'Workout',cat:'Fitness',target:4},
+  {name:'Steps',cat:'Fitness',kind:'number',target:5,amount:10000,unit:'steps'},
+  {name:'Stretch or yoga',cat:'Fitness',target:3},
+  {name:'Read 20 minutes',cat:'Learning',target:5},
+  {name:'Meditate',cat:'Mindset',target:5},
+  {name:'Water',cat:'Health',kind:'number',target:7,amount:2,unit:'litres'},
+  {name:'In bed by 11pm',cat:'Health',target:5}
+];
+
+const M={goals:{},logs:{},settings:{},checkins:{},coach:{}};
+let store=null,mode='loading',editing=null,armed=null,remFilled=false,pendingToday=false;
+let day=key(new Date()),wk=monday(new Date()),mon=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const today=()=>key(new Date());
+const S=()=>M.settings.main||{};
+const types=()=>S().types||DEFAULT_TYPES;
+const REM0={morning:'08:00',evening:'20:30',weekly:'18:00',on:{morning:true,evening:true,weekly:true}};
+const rem=()=>({...REM0,...(S().reminders||{})});
+
+/* ---------- storage ---------- */
+const local={
+  load(){try{const d=JSON.parse(localStorage.getItem('goal-tracker')||'{}');for(const k in M)M[k]=d[k]||{}}catch(e){}},
+  save(){try{localStorage.setItem('goal-tracker',JSON.stringify(M))}catch(e){}},
+  put(){this.save();return Promise.resolve()},
+  del(){this.save();return Promise.resolve()}
+};
+const chains={};
+function write(c,k,v){
+  if(v)M[c][k]=v;else delete M[c][k];
+  render();
+  const s=store||local,id=c+'/'+k;
+  chains[id]=(chains[id]||Promise.resolve()).then(()=>v?s.put(c,k,v):s.del(c,k)).catch(()=>toast('Could not save — check your connection'));
+}
+const saveSettings=p=>write('settings','main',{...S(),...p});
+function setSync(t){$('#sync').textContent=t}
+function goLocal(){if(mode==='loading'){mode='local';local.load();setSync('Saved on this device');render()}}
+
+function connect(){
+  local.load();mode='local';setSync('Saved on this phone');render();
+  try{navigator.storage?.persist?.()}catch(e){}
+}
+
+/* ---------- helpers ---------- */
+const uid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const logId=(d,g)=>d+'_'+g;
+const kind=g=>g.kind||'check';
+const L=(d,g)=>M.logs[logId(d,g)];
+function done(d,g){const l=L(d,g.id);if(!l)return false;return kind(g)==='number'?(+l.value||0)>=(+g.amount||1):true}
+const lvl=(d,g)=>L(d,g)?.level||0;
+function activeOn(g,dk){return (!g.created||g.created<=dk)&&(!g.archived||g.archived>dk)}
+function sortedGoals(){return Object.entries(M.goals).map(([id,g])=>({...g,id})).sort((a,b)=>(a.order||0)-(b.order||0)||a.name.localeCompare(b.name))}
+const daily=()=>sortedGoals().filter(g=>kind(g)!=='milestone');
+const miles=()=>sortedGoals().filter(g=>kind(g)==='milestone');
+function weekDays(m){return [...Array(7)].map((_,i)=>key(addDays(m,i)))}
+function targetFor(g,mk){const t=g.targets;if(!t)return g.target||1;let r=null;Object.keys(t).sort().forEach(k=>{if(k<=mk)r=t[k]});return r??g.target??1}
+function weekGoals(m){const ds=weekDays(m);return daily().filter(g=>ds.some(d=>activeOn(g,d)))}
+function weekCount(g,m){return weekDays(m).filter(d=>done(d,g)).length}
+function streak(g){let n=0,d=new Date();if(!done(key(d),g))d=addDays(d,-1);while(done(key(d),g)){n++;d=addDays(d,-1)}return n}
+function longest(g){const ds=Object.values(M.logs).filter(l=>l.goal===g.id).map(l=>l.date).filter(d=>done(d,g)).sort();let best=0,run=0,prev=null;ds.forEach(d=>{run=prev&&key(addDays(parse(prev),1))===d?run+1:1;best=Math.max(best,run);prev=d});return best}
+function mileProgress(g){return Object.values(M.logs).filter(l=>l.goal===g.id).reduce((a,l)=>a+(+l.value||0),0)}
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function nowHM(){const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
+
+/* ---------- today ---------- */
+function renderToday(){
+  if(document.activeElement?.closest?.('#tList,#mList')&&document.activeElement.tagName==='INPUT'){pendingToday=true;return}
+  const d=parse(day),t=today();
+  $('#dLabel').textContent=day===t?'Today, '+fmt(d,{day:'numeric',month:'short'}):fmt(d,{weekday:'long',day:'numeric',month:'short'});
+  $('#dNext').disabled=day>=t;$('#dNext').style.opacity=day>=t?.3:1;
+  const gs=daily().filter(g=>activeOn(g,day));
+  const n=gs.filter(g=>done(day,g)).length;
+  $('#tBig').innerHTML=`${n}<small>/${gs.length}</small>`;
+  const m=monday(d),mk=key(m);
+  if(mode==='loading'){$('#tList').innerHTML='<li class="empty">Loading your goals…</li>';$('#ciCard').hidden=true;return}
+  $('#ciCard').hidden=false;renderCheckin();
+  const left=gs.length-n,r=rem();
+  $('#nudge').innerHTML=day===t&&left&&r.on.evening&&nowHM()>=r.evening?`<p class="nudge">Evening check: ${left} ${left===1?'goal is':'goals are'} still open today.</p>`:'';
+  renderMiles();
+  if(!sortedGoals().length){
+    $('#tSub').innerHTML='<strong>No goals yet</strong>Add your own, or start with a few below.';
+    $('#tList').innerHTML=`<li class="empty">Quick start — tap to add:<div class="chips">${PRESETS.map((p,i)=>`<button class="chip" data-preset="${i}">${esc(p.name)}</button>`).join('')}</div><p><a href="#goals">Or write your own goals →</a></p></li>`;
+    return;
+  }
+  $('#tSub').innerHTML=!gs.length?'<strong>Nothing due</strong>No daily goals were active on this day.':left?`<strong>${left} to go</strong>${day===t?'Tap a goal when it\'s done.':'Catching up on a past day.'}`:`<strong>All done</strong>Every goal ticked off for ${day===t?'today':'this day'}.`;
+  $('#tList').innerHTML=gs.map(g=>{
+    const dn=done(day,g),c=weekCount(g,m),s=streak(g),l=L(day,g.id),isN=kind(g)==='number';
+    const head=isN
+      ?`<div class="row"><span class="box" aria-hidden="true"></span><span><span class="nm">${esc(g.name)}</span><br><span class="meta">Goal ${num(g.amount)} ${esc(g.unit)}${s>1?` · ${s}-day streak`:''}</span></span><span class="wkc">${c}/${targetFor(g,mk)}<span>this week</span></span></div>
+         <div class="sub"><div class="inl"><label class="sr" for="n_${esc(g.id)}">${esc(g.name)} amount</label><input id="n_${esc(g.id)}" type="number" inputmode="decimal" min="0" step="any" data-num="${esc(g.id)}" value="${l?.value??''}" placeholder="0"><span class="small">${esc(g.unit)}</span></div></div>`
+      :`<button class="row" data-toggle="${esc(g.id)}" aria-pressed="${dn}"><span class="box" aria-hidden="true"></span><span><span class="nm">${esc(g.name)}</span><br><span class="meta">${esc(g.cat)}${s>1?` · ${s}-day streak`:''}</span></span><span class="wkc">${c}/${targetFor(g,mk)}<span>this week</span></span></button>`;
+    return `<li class="goal${dn?' done':''}">${head}${(dn||isN&&l)?details(g,l||{}):''}</li>`}).join('');
+}
+function details(g,l){
+  const id=esc(g.id),fit=g.cat==='Fitness',on=l.types||[];
+  const tl=[...types(),...on.filter(x=>!types().includes(x))];
+  return `<div class="sub">
+    <div class="lv" role="group" aria-label="How hard was it?">${[1,2,3].map(v=>`<button data-lv="${v}" data-g="${id}" aria-pressed="${l.level===v}">${LV[v]}</button>`).join('')}</div>
+    ${fit||g.cat==='Health'||g.cat==='Mindset'||g.cat==='Learning'?`<span class="small">How long?</span><div class="lv" role="group" aria-label="Minutes">${MINS.map(v=>`<button data-min="${v}" data-g="${id}" aria-pressed="${l.mins===v}">${v===90?'90+':v}</button>`).join('')}</div>`:''}
+    ${fit?`<span class="small">What did you do?</span><div class="ty" role="group" aria-label="Workout type">${tl.map(x=>`<button data-ty="${esc(x)}" data-g="${id}" aria-pressed="${on.includes(x)}">${esc(x)}</button>`).join('')}<a href="#goals" class="tyedit">Edit types</a></div>`:''}
+    <label class="sr" for="note_${id}">Note</label><input id="note_${id}" data-note="${id}" maxlength="140" placeholder="Add a note (optional)" value="${esc(l.note||'')}" autocomplete="off">
+  </div>`;
+}
+function renderMiles(){
+  const ms=miles().filter(g=>!g.archived);
+  $('#mList').innerHTML=ms.length?`<h3>Milestones</h3>`+ms.map(g=>{
+    const p=mileProgress(g),pc=Math.min(100,Math.round(p/(+g.amount||1)*100)),pace=milePace(g);
+    return `<div class="goal"><div class="nm">${esc(g.name)}</div><div class="meta">${num(p)} of ${num(g.amount)} ${esc(g.unit)}${g.deadline?' · by '+fmt(parse(g.deadline),{day:'numeric',month:'short',year:'numeric'}):''} · ${esc(pace.label)}</div><div class="mbar"><i style="width:${pc}%"></i></div>
+      <form class="inl" data-mform="${esc(g.id)}" style="padding:8px 0 0;display:flex"><label class="sr" for="ma_${esc(g.id)}">Add progress to ${esc(g.name)}</label><input id="ma_${esc(g.id)}" type="number" inputmode="decimal" step="any" placeholder="Add ${esc(g.unit)} for ${day===today()?'today':'this day'}"><button class="btn" type="submit">Add</button></form></div>`}).join(''):'';
+}
+function milePace(g){
+  const p=mileProgress(g),total=+g.amount||1;
+  if(p>=total)return {label:'Complete',ok:true};
+  if(!g.deadline)return {label:Math.round(p/total*100)+'% done',ok:true};
+  const s=parse(g.created||today()),e=parse(g.deadline),n=parse(today());
+  const span=Math.max(1,(e-s)/864e5),el=Math.min(span,Math.max(0,(n-s)/864e5));
+  if(n>e)return {label:'Deadline passed',ok:false};
+  const exp=total*el/span;
+  return p>=exp?{label:'On pace',ok:true}:{label:`Behind pace by ${num(exp-p)}`,ok:false};
+}
+function renderCheckin(){
+  const c=M.checkins[day]||{};
+  const row=(f,lab,words)=>`<span class="small">${lab}</span><div class="lv" role="group" aria-label="${lab}">${[1,2,3,4,5].map(v=>`<button data-ci="${f}" data-v="${v}" aria-pressed="${c[f]===v}" title="${words[v-1]}">${v}</button>`).join('')}</div>`;
+  $('#ciCard').innerHTML=`<h4>Daily check-in</h4><div class="ci">${row('mood','Mood',['Low','Meh','Okay','Good','Great'])}${row('energy','Energy',['Drained','Low','Okay','Good','Full'])}${row('sleep','Sleep',['Awful','Poor','Okay','Good','Great'])}</div><p class="small" style="margin:8px 0 0">1 is low, 5 is great.</p>`;
+}
+
+/* ---------- week stats ---------- */
+function stats(m){
+  const ds=weekDays(m),mk=key(m),gs=weekGoals(m);
+  let planned=0,dn=0,lsum=0,lcount=0,mins=0;
+  const rows=gs.map(g=>{
+    const tg=targetFor(g,mk),c=ds.filter(d=>done(d,g)).length;
+    const ls=ds.map(d=>lvl(d,g.id)).filter(Boolean);
+    planned+=tg;dn+=Math.min(c,tg);
+    ls.forEach(l=>{lsum+=l;lcount++});
+    const gm=ds.reduce((a,d)=>a+(+L(d,g.id)?.mins||0),0);mins+=gm;
+    return {g,c,tg,mins:gm,avg:ls.length?ls.reduce((a,b)=>a+b,0)/ls.length:0};
+  });
+  const mix={},notes=[];
+  Object.values(M.logs).forEach(l=>{if(!ds.includes(l.date))return;(l.types||[]).forEach(x=>mix[x]=(mix[x]||0)+1);if(l.note&&M.goals[l.goal])notes.push({d:l.date,g:M.goals[l.goal].name,n:l.note})});
+  const ci=ds.map(d=>M.checkins[d]).filter(Boolean);
+  const avgOf=f=>{const v=ci.map(c=>c[f]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
+  return {ds,rows,mixRows:Object.entries(mix).sort((a,b)=>b[1]-a[1]),notes:notes.sort((a,b)=>a.d<b.d?-1:1),planned,done:dn,mins,
+    pct:planned?Math.round(dn/planned*100):0,sessions:rows.reduce((a,r)=>a+r.c,0),avg:lcount?lsum/lcount:0,
+    ci:{n:ci.length,mood:avgOf('mood'),energy:avgOf('energy'),sleep:avgOf('sleep')}};
+}
+const lvName=a=>a?(a<1.67?'Easy':a<2.34?'Steady':'Hard'):'—';
+function reportData(m=wk){
+  const cur=stats(m),prev=stats(addDays(m,-7));
+  const t=today(),isNow=cur.ds.includes(t),left=isNow?6-cur.ds.indexOf(t):0;
+  const diff=cur.pct-prev.pct,hasPrev=prev.planned>0&&prev.sessions>0;
+  return {m,cur,prev,isNow,left,diff,hasPrev,hit:cur.rows.filter(r=>r.c>=r.tg),miss:cur.rows.filter(r=>r.c<r.tg)};
+}
+function headline(R){
+  const {cur,isNow,left}=R;
+  if(!cur.rows.length)return 'No goals to report on yet';
+  if(!cur.sessions)return isNow?`Fresh week — ${left+1} days to make it count`:'A quiet week, nothing logged';
+  if(cur.pct>=100)return 'Every target hit this week';
+  if(isNow)return `${cur.pct}% of the plan done, ${left} ${left===1?'day':'days'} left`;
+  if(cur.pct>=75)return `A strong week: ${cur.pct}% of the plan`;
+  if(cur.pct>=50)return `Halfway and then some: ${cur.pct}% of the plan`;
+  return `A light week: ${cur.pct}% of the plan`;
+}
+function firstMonday(){const ds=Object.values(M.logs).map(l=>l.date).sort();return ds.length?monday(parse(ds[0])):monday(new Date())}
+function allWeeks(){const out=[];for(let m=firstMonday();m<=monday(new Date());m=addDays(m,7))out.push(m);return out}
+function bests(){
+  const ws=allWeeks().map(m=>({m,s:stats(m)}));
+  const done=ws.filter(w=>w.s.planned&&w.s.sessions);
+  const best=done.reduce((a,w)=>!a||w.s.pct>a.s.pct?w:a,null);
+  let run=0;const cm=key(monday(new Date()));
+  for(let i=ws.length-1;i>=0;i--){const w=ws[i];if(key(w.m)===cm&&w.s.pct<100)continue;if(w.s.pct>=100&&w.s.planned)run++;else break}
+  const tot=daily().reduce((a,g)=>a+Object.values(M.logs).filter(l=>l.goal===g.id&&done_(l,g)).length,0);
+  const lng=Math.max(0,...daily().map(longest));
+  const tys=new Set(Object.values(M.logs).flatMap(l=>l.types||[])).size;
+  const mins=Object.values(M.logs).reduce((a,l)=>a+(+l.mins||0),0);
+  const anyMile=miles().some(g=>mileProgress(g)>=(+g.amount||1));
+  return {best,run,tot,lng,tys,mins,cis:Object.keys(M.checkins).length,anyMile};
+}
+const done_=(l,g)=>kind(g)==='number'?(+l.value||0)>=(+g.amount||1):true;
+function badges(b){return [
+  ['First step','Log your first session',b.tot>=1],['10 sessions','Log 10 sessions',b.tot>=10],['50 sessions','Log 50 sessions',b.tot>=50],['100 club','Log 100 sessions',b.tot>=100],
+  ['On a roll','A 7-day streak',b.lng>=7],['Unstoppable','A 30-day streak',b.lng>=30],['Perfect week','Hit every target in a week',(b.best?.s.pct||0)>=100],
+  ['Consistent','3 weeks on target in a row',b.run>=3],['Explorer','Try 5 workout types',b.tys>=5],['Ten hours','600 active minutes',b.mins>=600],
+  ['Self-aware','7 daily check-ins',b.cis>=7],['Finisher','Complete a milestone',b.anyMile]]}
+function suggest(r){if(!r.c&&!r.tg)return 1;const p=r.c/r.tg;if(p>=1&&r.avg<2.5&&r.tg<7)return r.tg+1;if(p<.5&&r.tg>1)return r.tg-1;return r.tg}
+
+/* ---------- report ---------- */
+function renderReport(){
+  const R=reportData(),{m,cur,prev,diff,hasPrev,hit,miss,isNow,left}=R,mk=key(m);
+  $('#wLabel').textContent=(isNow?'This week · ':'')+fmt(m,{day:'numeric',month:'short'})+' – '+fmt(addDays(m,6),{day:'numeric',month:'short'});
+  $('#wNext').disabled=isNow;$('#wNext').style.opacity=isNow?.3:1;
+  if(mode==='loading'){$('#rBody').innerHTML='<p class="empty">Loading…</p>';return}
+  if(!cur.rows.length&&!miles().length){$('#rBody').innerHTML=`<h2>${esc(headline(R))}</h2><p class="empty"><a href="#goals">Add a goal</a> and your weekly report will build itself here.</p>`;return}
+  const best=[...cur.rows].sort((a,b)=>b.c/b.tg-a.c/a.tg)[0];
+  const hard=[...cur.rows].filter(r=>r.avg).sort((a,b)=>b.avg-a.avg)[0];
+  const notes=[];
+  if(hit.length)notes.push(`<b>On target:</b> ${hit.map(r=>esc(r.g.name)).join(', ')}.`);
+  if(miss.length)notes.push(`<b>${isNow?'Still to do':'Fell short'}:</b> ${miss.map(r=>`${esc(r.g.name)} (${r.tg-r.c} more ${isNow?'needed':'than planned'})`).join(', ')}.`);
+  if(isNow&&miss.length){const need=miss.reduce((a,r)=>a+r.tg-r.c,0);notes.push(miss.some(r=>r.tg-r.c>left+ (cur.ds.includes(today())&&!done(today(),r.g)?1:0))?`<b>Heads up:</b> some targets can't be reached in full this week — aim for as many as you can.`:`<b>Still possible:</b> ${need} more sessions gets you there.`)}
+  if(hard)notes.push(`<b>Hardest effort:</b> ${esc(hard.g.name)}, averaging ${lvName(hard.avg).toLowerCase()}.`);
+  if(cur.mixRows.length)notes.push(cur.mixRows.length===1?`<b>Workout variety:</b> all ${esc(cur.mixRows[0][0]).toLowerCase()} — mixing in another type can help.`:`<b>Workout variety:</b> ${cur.mixRows.length} types, mostly ${esc(cur.mixRows[0][0]).toLowerCase()}.`);
+  if(cur.ci.n>=3){const good=cur.ds.filter(d=>(M.checkins[d]?.sleep||0)>=4),poor=cur.ds.filter(d=>M.checkins[d]&&(M.checkins[d].sleep||0)<=2);const per=a=>a.length?a.reduce((s,d)=>s+daily().filter(g=>done(d,g)).length,0)/a.length:null;const a=per(good),b=per(poor);if(a!=null&&b!=null&&a!==b)notes.push(`<b>Sleep link:</b> after good sleep you completed ${num(a)} goals a day, against ${num(b)} after poor sleep.`)}
+  if(hasPrev)notes.push(diff>0?`<b>Trend:</b> up ${diff} points on last week (${prev.pct}%).`:diff<0?`<b>Trend:</b> down ${-diff} points on last week (${prev.pct}%).`:`<b>Trend:</b> level with last week (${prev.pct}%).`);
+  if(best&&best.c)notes.push(`<b>Most consistent:</b> ${esc(best.g.name)}, ${best.c} of ${best.tg} days.`);
+  const B=bests(),nm=key(addDays(m,7));
+  $('#rBody').innerHTML=`
+    <h2>${esc(headline(R))}</h2>
+    <div class="figs">
+      <div class="fig"><b>${cur.pct}%</b><span>of plan done</span></div>
+      <div class="fig"><b>${cur.sessions}</b><span>sessions logged</span></div>
+      <div class="fig"><b>${cur.mins>=60?num(cur.mins/60)+'h':cur.mins+'m'}</b><span>active time</span></div>
+      <div class="fig"><b class="${hasPrev?(diff>0?'up':diff<0?'down':''):''}">${hasPrev?(diff>0?'+':'')+diff:'—'}</b><span>points vs last week</span></div>
+    </div>
+    <h3>Coaching</h3><p class="small" style="margin:0 0 8px">Copy your week with a coaching request, then paste it into the Claude app.</p><p class="acts"><button class="btn alt" id="coachCopy">Copy for coaching</button></p>
+    ${cur.rows.length?`<h3>Goal by goal</h3>${cur.rows.map(r=>{const p=Math.min(100,Math.round(r.c/r.tg*100));return `<div class="bar${r.c>=r.tg?' ok':''}"><span><b>${esc(r.g.name)}</b> <span class="small">· ${esc(lvName(r.avg))} effort${r.mins?' · '+r.mins+' min':''}</span></span><span class="r">${r.c} of ${r.tg}</span><div class="t"><i style="width:${p}%"></i></div></div>`}).join('')}`:''}
+    ${cur.mixRows.length?`<h3>Workout mix</h3>${cur.mixRows.map(([x,c])=>`<div class="bar"><b>${esc(x)}</b><span class="r">${c} ${c===1?'session':'sessions'}</span><div class="t"><i style="width:${Math.round(c/cur.mixRows[0][1]*100)}%"></i></div></div>`).join('')}`:''}
+    ${cur.rows.length?`<h3>Day by day</h3>
+    <div class="grid"><span></span>${cur.ds.map(d=>`<span class="h">${fmt(parse(d),{weekday:'narrow'})}</span>`).join('')}
+    ${cur.rows.map(r=>`<span class="g">${esc(r.g.name)}</span>${cur.ds.map(d=>{const l=lvl(d,r.g.id),dn=done(d,r.g);return `<span class="c${dn?' c'+(l||2):''}" title="${esc(d)}${dn?' · '+LV[l||2]:''}"></span>`}).join('')}`).join('')}</div>
+    <div class="key"><span><i class="c"></i>Not done</span><span><i class="c c1"></i>Easy</span><span><i class="c c2"></i>Steady</span><span><i class="c c3"></i>Hard</span></div>`:''}
+    ${cur.ci.n?`<h3>How you felt</h3><div class="figs"><div class="fig"><b>${cur.ci.mood?num(cur.ci.mood):"—"}</b><span>average mood /5</span></div><div class="fig"><b>${cur.ci.energy?num(cur.ci.energy):"—"}</b><span>average energy /5</span></div><div class="fig"><b>${cur.ci.sleep?num(cur.ci.sleep):"—"}</b><span>average sleep /5</span></div><div class="fig"><b>${cur.ci.n}</b><span>check-ins</span></div></div>`:''}
+    ${miles().length?`<h3>Milestones</h3>${miles().map(g=>{const p=mileProgress(g),pc=Math.min(100,Math.round(p/(+g.amount||1)*100)),pc2=milePace(g);return `<div class="bar${pc2.ok?' ok':''}"><span><b>${esc(g.name)}</b> <span class="small">· ${esc(pc2.label)}</span></span><span class="r">${num(p)} of ${num(g.amount)} ${esc(g.unit)}</span><div class="t"><i style="width:${pc}%"></i></div></div>`}).join('')}`:''}
+    ${notes.length?`<h3>What stood out</h3><ul class="notes">${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}
+    ${cur.notes.length?`<h3>Your notes</h3><ul class="notes">${cur.notes.map(n=>`<li><b>${esc(fmt(parse(n.d),{weekday:'short'}))} · ${esc(n.g)}:</b> ${esc(n.n)}</li>`).join('')}</ul>`:''}
+    ${cur.rows.length?`<h3>Plan next week</h3><p class="small" style="margin:0 0 6px">Suggested from this week: up one if you hit it comfortably, down one if you managed less than half.</p>
+      ${cur.rows.filter(r=>!r.g.archived).map(r=>{const s=suggest(r),now=targetFor(r.g,nm);return `<div class="plan"><label for="p_${esc(r.g.id)}" style="color:inherit;font-size:15px"><b>${esc(r.g.name)}</b><br><span class="small">Suggested ${s} · now ${now}</span></label><select id="p_${esc(r.g.id)}" data-plan="${esc(r.g.id)}">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===s?'selected':''}>${n} ${n===1?'day':'days'}</option>`).join('')}</select></div>`}).join('')}
+      <p class="acts" style="margin-top:10px"><button class="btn" id="planBtn">Save plan for week of ${esc(fmt(parse(nm),{day:'numeric',month:'short'}))}</button></p>`:''}
+    <h3>Streaks and bests</h3>
+    <div class="figs">
+      <div class="fig"><b>${B.lng}</b><span>longest streak (days)</span></div>
+      <div class="fig"><b>${B.best?B.best.s.pct+'%':'—'}</b><span>best week${B.best?' · '+esc(fmt(B.best.m,{day:'numeric',month:'short'})):''}</span></div>
+      <div class="fig"><b>${B.run}</b><span>weeks on target in a row</span></div>
+      <div class="fig"><b>${B.tot}</b><span>sessions all time</span></div>
+    </div>
+    ${daily().filter(g=>!g.archived).map(g=>`<div class="bar"><span><b>${esc(g.name)}</b></span><span class="r">now ${streak(g)} · best ${longest(g)} days</span></div>`).join('')}
+    <h3>Badges</h3><div class="badges">${badges(B).map(([n,d,ok])=>`<div class="badge${ok?' got':''}"><b>${ok?'★ ':''}${n}</b>${d}</div>`).join('')}</div>`;
+}
+function reportText(){
+  const R=reportData(),{m,cur}=R;
+  const lines=[`Weekly report: ${fmt(m,{day:'numeric',month:'short'})} – ${fmt(addDays(m,6),{day:'numeric',month:'short',year:'numeric'})}`,headline(R),'',`Plan done: ${cur.pct}% · Sessions: ${cur.sessions} · Active time: ${cur.mins} min · Average effort: ${lvName(cur.avg)}`,''];
+  cur.rows.forEach(r=>lines.push(`${r.c>=r.tg?'✔':'•'} ${r.g.name}: ${r.c}/${r.tg} (${lvName(r.avg)} effort${r.mins?', '+r.mins+' min':''})`));
+  if(cur.mixRows.length)lines.push('','Workout mix: '+cur.mixRows.map(([x,c])=>`${x} ×${c}`).join(', '));
+  if(cur.ci.n)lines.push('',`Check-ins: mood ${num(cur.ci.mood)}, energy ${num(cur.ci.energy)}, sleep ${num(cur.ci.sleep)} (out of 5)`);
+  miles().forEach(g=>lines.push(`Milestone ${g.name}: ${num(mileProgress(g))}/${num(g.amount)} ${g.unit} — ${milePace(g).label}`));
+  if(R.hasPrev)lines.push('',`Change vs last week: ${R.diff>0?'+':''}${R.diff} points`);
+  const c=M.coach[key(m)];if(c)lines.push('','Coach: '+c.text);
+  return lines.join('\n');
+}
+
+/* ---------- month ---------- */
+function renderMonth(){
+  $('#mLabel').textContent=fmt(mon,{month:'long',year:'numeric'});
+  const cm=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  $('#mNext').disabled=mon>=cm;$('#mNext').style.opacity=mon>=cm?.3:1;
+  const sel=$('#mGoal'),cur=sel.value||'all';
+  sel.innerHTML=`<option value="all">All daily goals</option>`+daily().map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:'all';
+  if(mode==='loading'){$('#mBody').innerHTML='<p class="empty">Loading…</p>';return}
+  const g=sel.value==='all'?null:M.goals[sel.value]&&{...M.goals[sel.value],id:sel.value};
+  const dim=new Date(mon.getFullYear(),mon.getMonth()+1,0).getDate(),lead=(mon.getDay()+6)%7,t=today();
+  let sessions=0,full=0,mins=0;const moods=[];
+  const cells=[...Array(dim)].map((_,i)=>{
+    const dk=key(new Date(mon.getFullYear(),mon.getMonth(),i+1));
+    const gs=g?[g]:daily().filter(x=>activeOn(x,dk));
+    const dn=gs.filter(x=>done(dk,x));sessions+=dn.length;
+    gs.forEach(x=>mins+=+L(dk,x.id)?.mins||0);
+    if(gs.length&&dn.length===gs.length&&dk<=t)full++;
+    if(M.checkins[dk]?.mood)moods.push(M.checkins[dk].mood);
+    let c='';
+    if(g){if(dn.length)c=' c'+(lvl(dk,g.id)||2)}
+    else if(gs.length&&dn.length){const r=dn.length/gs.length;c=r<.34?' c1':r<.67?' c2':' c3'}
+    return `<button class="${c.trim()}${dk===t?' today':''}" data-goday="${dk}" ${dk>t?'disabled':''} aria-label="${esc(fmt(parse(dk),{day:'numeric',month:'long'}))}: ${dn.length} of ${gs.length} done">${i+1}</button>`;
+  });
+  $('#mBody').innerHTML=`
+    <div class="figs"><div class="fig"><b>${sessions}</b><span>sessions</span></div><div class="fig"><b>${full}</b><span>days ${g?'done':'with everything done'}</span></div><div class="fig"><b>${mins>=60?num(mins/60)+'h':mins+'m'}</b><span>active time</span></div><div class="fig"><b>${moods.length?num(moods.reduce((a,b)=>a+b,0)/moods.length):'—'}</b><span>average mood /5</span></div></div>
+    <div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<span class="h">${x}</span>`).join('')}${'<span></span>'.repeat(lead)}${cells.join('')}</div>
+    <div class="key">${g?'<span><i class="c"></i>Not done</span><span><i class="c c1"></i>Easy</span><span><i class="c c2"></i>Steady</span><span><i class="c c3"></i>Hard</span>':'<span><i class="c"></i>None</span><span><i class="c c1"></i>Some</span><span><i class="c c2"></i>Most</span><span><i class="c c3"></i>All or nearly</span>'}</div>
+    <p class="small">Tap a day to open it.</p>`;
+}
+
+/* ---------- goals ---------- */
+function renderGoals(){
+  if(mode==='loading'){$('#gList').innerHTML='<p class="empty">Loading…</p>';return}
+  const mk=key(monday(new Date()));
+  $('#gList').innerHTML=sortedGoals().map(g=>{const k=kind(g);const desc=k==='milestone'?`${num(g.amount)} ${g.unit}${g.deadline?' by '+fmt(parse(g.deadline),{day:'numeric',month:'short',year:'numeric'}):''}`:`${k==='number'?num(g.amount)+' '+g.unit+' · ':''}${targetFor(g,mk)} ${targetFor(g,mk)==1?'day':'days'} a week`;return `<div class="gl${g.archived?' arch':''}">
+    <span><b>${esc(g.name)}</b><br><span class="meta">${esc(g.cat)} · ${esc(desc)}${g.archived?' · archived':''}</span></span>
+    <span class="acts">${g.archived?`<button data-unarch="${esc(g.id)}">Restore</button>`:`<button data-edit="${esc(g.id)}">Edit</button><button data-arch="${esc(g.id)}">Archive</button>`}<button data-del="${esc(g.id)}" class="${armed===g.id?'warn':''}">${armed===g.id?'Tap to confirm':'Delete'}</button></span>
+  </div>`}).join('')||'<p class="empty">No goals yet. Add your first one above.</p>';
+  $('#tyList').innerHTML=types().map(x=>`<span class="tyc">${esc(x)}<button data-rmty="${esc(x)}" aria-label="Remove ${esc(x)}">×</button></span>`).join('');
+  if(!remFilled){const r=rem();$('#rMorn').value=r.morning;$('#rEve').value=r.evening;$('#rWeek').value=r.weekly;$('#rMornOn').checked=r.on.morning;$('#rEveOn').checked=r.on.evening;$('#rWeekOn').checked=r.on.weekly;remFilled=true}
+}
+function formKind(){const k=$('#gKind').value;$('#lTarget').hidden=k==='milestone';$('#lAmount').hidden=k==='check';$('#rowUnit').hidden=k==='check';$('#lDeadline').hidden=k!=='milestone';$('#tAmount').textContent=k==='milestone'?'Total to reach':'Daily amount'}
+function resetForm(){editing=null;$('#gForm').reset();$('#gTarget').value='4';$('#fTitle').textContent='Add a goal';$('#gSave').textContent='Add goal';$('#gCancel').hidden=true;formKind()}
+function addGoal(p){const id=uid();write('goals',id,{kind:'check',...p,id,order:Object.keys(M.goals).length,created:today()})}
+function setTarget(g,mk,t){const targets={...(g.targets||{'0000-00-00':g.target||1})};targets[mk]=t;return {...g,targets,target:t}}
+
+/* ---------- reminders (.ics) ---------- */
+function buildIcs(r){
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//My goal tracker//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  const ev=(id,title,time,start,rule,desc)=>{const[h,mi]=time.split(':');const dt=key(start).replace(/-/g,'')+'T'+h+mi+'00';
+    const[eh,em]=[+h+(+mi+10>=60?1:0),(+mi+10)%60];
+    out.push('BEGIN:VEVENT','UID:'+id+'-'+stamp+'@goal-tracker','DTSTAMP:'+stamp,'DTSTART:'+dt,'DTEND:'+key(start).replace(/-/g,'')+'T'+pad(Math.min(eh,23))+pad(eh>23?59:em)+'00','RRULE:'+rule,'SUMMARY:'+title,'DESCRIPTION:'+desc+'\\n'+APP_URL,'URL:'+APP_URL,'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:PT0M','END:VALARM','END:VEVENT')};
+  const tm=addDays(new Date(),1),sun=addDays(new Date(),(7-new Date().getDay())%7||7);
+  if(r.on.morning)ev('morning','Plan your goals today',r.morning,tm,'FREQ=DAILY','Open your goal tracker and check what is on today.');
+  if(r.on.evening)ev('evening','Log your goals',r.evening,tm,'FREQ=DAILY','Tick off what you did today and do your check-in.');
+  if(r.on.weekly)ev('weekly','Read your weekly report',r.weekly,sun,'FREQ=WEEKLY;BYDAY=SU','See how your week went and plan next week.');
+  out.push('END:VCALENDAR');
+  return out.join('\r\n');
+}
+
+/* ---------- routing & render ---------- */
+const VIEWS=['today','report','month','goals'];
+function view(){const h=location.hash.slice(1);return VIEWS.includes(h)?h:'today'}
+function render(){
+  const v=view();
+  VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
+  document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  ({today:renderToday,report:renderReport,month:renderMonth,goals:renderGoals})[v]();
+}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+document.addEventListener('focusout',()=>{if(pendingToday){pendingToday=false;setTimeout(render,0)}});
+
+$('#gCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+$('#gTarget').innerHTML=[1,2,3,4,5,6,7].map(n=>`<option value="${n}">${n===7?'Every day':n+(n===1?' day':' days')}</option>`).join('');
+$('#gTarget').value='4';
+$('#gKind').addEventListener('change',formKind);
+
+function patchLog(gid,p){const k=logId(day,gid),cur=M.logs[k];write('logs',k,{...(cur||{goal:gid,date:day,at:Date.now()}),...p})}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const D=b.dataset;
+  if(D.toggle){const k=logId(day,D.toggle);write('logs',k,M.logs[k]?null:{goal:D.toggle,date:day,level:2,at:Date.now()});return}
+  if(D.lv){const l=L(day,D.g);patchLog(D.g,{level:l?.level===+D.lv&&M.goals[D.g]?.kind==='number'?0:+D.lv});return}
+  if(D.min){const l=L(day,D.g);patchLog(D.g,{mins:l?.mins===+D.min?0:+D.min});return}
+  if(D.ty){const cur=L(day,D.g)?.types||[];patchLog(D.g,{types:cur.includes(D.ty)?cur.filter(x=>x!==D.ty):[...cur,D.ty]});return}
+  if(D.ci){const c=M.checkins[day]||{};write('checkins',day,{...c,[D.ci]:c[D.ci]===+D.v?0:+D.v,date:day});return}
+  if(D.rmty){write('settings','main',{...S(),types:types().filter(x=>x!==D.rmty)});toast('Removed '+D.rmty);return}
+  if(D.preset){const p=PRESETS[+D.preset];addGoal(p);toast('Added '+p.name);return}
+  if(D.goday){day=D.goday;location.hash='today';return}
+  if(D.edit){const g=M.goals[D.edit];editing=D.edit;$('#gName').value=g.name;$('#gCat').value=g.cat;$('#gKind').value=kind(g);$('#gTarget').value=String(targetFor(g,key(monday(new Date()))));$('#gAmount').value=g.amount??'';$('#gUnit').value=g.unit||'';$('#gDeadline').value=g.deadline||'';formKind();$('#fTitle').textContent='Edit goal';$('#gSave').textContent='Save changes';$('#gCancel').hidden=false;scrollTo(0,0);$('#gName').focus();return}
+  if(D.arch){write('goals',D.arch,{...M.goals[D.arch],archived:today()});toast('Archived');return}
+  if(D.unarch){const g={...M.goals[D.unarch]};delete g.archived;write('goals',D.unarch,g);toast('Restored');return}
+  if(D.del){
+    if(armed!==D.del){armed=D.del;renderGoals();setTimeout(()=>{if(armed===D.del){armed=null;render()}},4000);return}
+    armed=null;const id=D.del;
+    Object.keys(M.logs).filter(k=>M.logs[k].goal===id).forEach(k=>write('logs',k,null));
+    write('goals',id,null);if(editing===id)resetForm();toast('Goal deleted');return;
+  }
+  if(b.id==='coachCopy'){copyText('Be my supportive but direct coach. Review my week in under 120 words: the week overall, two specific observations, and one concrete suggestion for next week.\n\n'+reportText(),'Copied — paste it into Claude');return}
+  if(b.id==='planBtn'){const nm=key(addDays(wk,7));document.querySelectorAll('[data-plan]').forEach(s=>{const g=M.goals[s.dataset.plan];if(g&&targetFor(g,nm)!==+s.value)write('goals',s.dataset.plan,setTarget(g,nm,+s.value))});toast('Next week planned');return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target,D=t.dataset;
+  if(D.num){const v=t.value===''?null:+t.value;const k=logId(day,D.num);if(v==null){if(M.logs[k])write('logs',k,null)}else patchLog(D.num,{value:v});return}
+  if(D.note!==undefined&&D.note){const v=t.value.trim();if((L(day,D.note)?.note||'')!==v&&L(day,D.note))patchLog(D.note,{note:v});return}
+  if(t.id==='mGoal')renderMonth();
+});
+document.addEventListener('submit',e=>{
+  const f=e.target;
+  if(f.dataset.mform){e.preventDefault();const inp=f.querySelector('input'),v=+inp.value;if(!v)return;const g=f.dataset.mform,k=logId(day,g),cur=M.logs[k];write('logs',k,{...(cur||{goal:g,date:day,at:Date.now()}),value:(+cur?.value||0)+v});toast('Progress added');return}
+});
+$('#gForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('#gName').value.trim();if(!name)return;
+  const k=$('#gKind').value,cat=$('#gCat').value,target=+$('#gTarget').value,amount=+$('#gAmount').value,unit=$('#gUnit').value.trim(),deadline=$('#gDeadline').value;
+  if(k!=='check'&&!(amount>0)){toast('Enter an amount above 0');$('#gAmount').focus();return}
+  const p={name,cat,kind:k,...(k!=='check'?{amount,unit}:{}),...(k==='milestone'?{deadline}:{})};
+  if(editing&&M.goals[editing]){let g={...M.goals[editing],...p};if(k!=='milestone'&&targetFor(g,key(monday(new Date())))!==target)g=setTarget(g,key(monday(new Date())),target);write('goals',editing,g);toast('Saved')}
+  else{addGoal({...p,target:k==='milestone'?0:target});toast('Goal added')}
+  resetForm();
+});
+$('#gCancel').addEventListener('click',resetForm);
+$('#tForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const x=$('#tName').value.trim().replace(/\s+/g,' ');if(!x)return;
+  const name=x[0].toUpperCase()+x.slice(1);
+  if(types().some(t=>t.toLowerCase()===name.toLowerCase()))toast(name+' is already there');
+  else{write('settings','main',{...S(),types:[...types(),name]});toast('Added '+name)}
+  $('#tName').value='';
+});
+$('#rAdd').addEventListener('click',async()=>{
+  const r={morning:$('#rMorn').value||'08:00',evening:$('#rEve').value||'20:30',weekly:$('#rWeek').value||'18:00',on:{morning:$('#rMornOn').checked,evening:$('#rEveOn').checked,weekly:$('#rWeekOn').checked}};
+  saveSettings({reminders:r});
+  if(!r.on.morning&&!r.on.evening&&!r.on.weekly){toast('Saved — no reminders switched on');return}
+  const ics=buildIcs(r);
+  saveFile('goal-reminders.ics',ics,'text/calendar');
+  $('#rNote').textContent='Open the downloaded file and choose Add All to put the reminders in your calendar. If you change times later, delete the old events first.';
+});
+function saveFile(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+$('#bExport').addEventListener('click',()=>{saveFile('goal-tracker-backup-'+today()+'.json',JSON.stringify({app:'goal-tracker',v:1,saved:Date.now(),...M}),'application/json');try{localStorage.setItem('goal-tracker-lastbackup',today())}catch(e){};$('#bNote').textContent='Backup saved. Keep it somewhere safe, such as iCloud Drive.'});
+$('#bImport').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||typeof d.goals!=='object'||typeof d.logs!=='object')throw 0;
+    const n=Object.keys(d.goals).length,l=Object.keys(d.logs).length;
+    for(const k in M)M[k]={...M[k],...(d[k]||{})};
+    local.save();remFilled=false;render();
+    $('#bNote').textContent=`Restored ${n} goals and ${l} logged days. Anything already on this phone was kept.`;
+  }catch(err){$('#bNote').textContent='That file is not a goal tracker backup.'}
+});
+$('#dPrev').addEventListener('click',()=>{day=key(addDays(parse(day),-1));render()});
+$('#dNext').addEventListener('click',()=>{if(day<today()){day=key(addDays(parse(day),1));render()}});
+$('#wPrev').addEventListener('click',()=>{wk=addDays(wk,-7);render()});
+$('#wNext').addEventListener('click',()=>{if(!weekDays(wk).includes(today())){wk=addDays(wk,7);render()}});
+$('#mPrev').addEventListener('click',()=>{mon=new Date(mon.getFullYear(),mon.getMonth()-1,1);render()});
+$('#mNext').addEventListener('click',()=>{const c=new Date(new Date().getFullYear(),new Date().getMonth(),1);if(mon<c){mon=new Date(mon.getFullYear(),mon.getMonth()+1,1);render()}});
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Copy is not available here')}}
+$('#copyRep').addEventListener('click',()=>copyText(reportText(),'Report copied'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+formKind();
+render();
+connect();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
