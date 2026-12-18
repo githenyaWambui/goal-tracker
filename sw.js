@@ -1,5 +1,5 @@
 // Offline support: app files come from the cache first, then refresh in the background.
-const CACHE = 'goals-v2';
+const CACHE = 'goals-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
